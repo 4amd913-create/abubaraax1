@@ -42,7 +42,7 @@ jobs:
               '    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")':
               '',
               'androidx.compose:compose-bom:2026.11.01':
-              'androidx.compose:compose-bom:2026.07.00',
+              'androidx.compose:compose-bom:2026.05.01',
           }
           for old, new in replacements.items():
               if old not in s:
