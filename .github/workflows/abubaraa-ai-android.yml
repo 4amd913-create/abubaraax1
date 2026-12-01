@@ -39,7 +39,7 @@ jobs:
               }''',
               'androidx.activity:activity-compose:1.13.0':
               'androidx.activity:activity-compose:1.10.1',
-              'androidx.lifecycle:lifecycle-runtime-ktx:2.11.1':
+              '    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")':
               '',
               'androidx.compose:compose-bom:2026.11.01':
               'androidx.compose:compose-bom:2026.07.00',
@@ -48,6 +48,8 @@ jobs:
               if old not in s:
                   raise SystemExit(f"Expected dependency/config entry not found: {old}")
               s = s.replace(old, new)
+          if 'implementation("")' in s:
+              raise SystemExit("An empty dependency remains in app/build.gradle.kts")
           p.write_text(s)
           PY
 
