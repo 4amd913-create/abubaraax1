@@ -27,12 +27,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android API 37
+      - name: Install Android API 36
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" "platforms;android-37" "build-tools;36.0.0" "platform-tools"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Restore Android source
         run: |
@@ -40,15 +40,13 @@ jobs:
           cat guest_source_xz_00.b64 guest_source_xz_01.b64 guest_source_xz_02.b64 | base64 --decode | tar -xJ -C android/AbuBaraaAI
           test -s android/AbuBaraaAI/app/src/main/java/com/abubaraa/ai/MainActivity.kt
 
-      - name: Upgrade Android Gradle toolchain
+      - name: Use API 36 compatible AndroidX dependencies
         working-directory: android/AbuBaraaAI
         run: |
-          sed -i 's/version "8.13.2"/version "9.1.0"/' build.gradle.kts
-          sed -i '/id("org.jetbrains.kotlin.android")/d' build.gradle.kts
-          sed -i '/id("org.jetbrains.kotlin.android")/d' app/build.gradle.kts
-          sed -i 's/compileSdk = 36/compileSdk = 37/' app/build.gradle.kts
+          sed -i 's/androidx.activity:activity-compose:1.13.0/androidx.activity:activity-compose:1.12.4/' app/build.gradle.kts
+          sed -i 's/androidx.lifecycle:lifecycle-runtime-ktx:2.11.1/androidx.lifecycle:lifecycle-runtime-ktx:2.9.4/' app/build.gradle.kts
+          sed -i 's/androidx.compose:compose-bom:2026.11.01/androidx.compose:compose-bom:2026.03.00/' app/build.gradle.kts
           sed -i '/kotlinOptions { jvmTarget = "17" }/d' app/build.gradle.kts
-          sed -i 's/gradle-8.13-bin.zip/gradle-9.3.1-bin.zip/' gradle/wrapper/gradle-wrapper.properties
           cat >> app/build.gradle.kts <<'EOF'
 
           kotlin {
@@ -57,7 +55,6 @@ jobs:
               }
           }
           EOF
-          ! grep -R 'org.jetbrains.kotlin.android\|kotlinOptions' build.gradle.kts app/build.gradle.kts
 
       - name: Build debug APK
         working-directory: android/AbuBaraaAI
