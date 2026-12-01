@@ -24,21 +24,31 @@ jobs:
           echo "b4fb7b86fd4fc30192f6eb3454189cb60a633144  /tmp/AbuBaraaAI.zip" | sha1sum -c -
           unzip -q /tmp/AbuBaraaAI.zip -d .
 
-      - name: Migrate Kotlin compiler target configuration
+      - name: Apply Android build compatibility fixes
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = Path("android/AbuBaraaAI/app/build.gradle.kts")
           s = p.read_text()
-          old = '    kotlinOptions { jvmTarget = "17" }'
-          new = """    kotlin {
-              compilerOptions {
-                  jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-              }
-          }"""
-          if old not in s:
-              raise SystemExit("Expected legacy kotlinOptions line was not found")
-          p.write_text(s.replace(old, new))
+          replacements = {
+              '    kotlinOptions { jvmTarget = "17" }':
+              '''    kotlin {
+                  compilerOptions {
+                      jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+                  }
+              }''',
+              'androidx.activity:activity-compose:1.13.0':
+              'androidx.activity:activity-compose:1.10.1',
+              'androidx.lifecycle:lifecycle-runtime-ktx:2.11.1':
+              '',
+              'androidx.compose:compose-bom:2026.11.01':
+              'androidx.compose:compose-bom:2026.07.00',
+          }
+          for old, new in replacements.items():
+              if old not in s:
+                  raise SystemExit(f"Expected dependency/config entry not found: {old}")
+              s = s.replace(old, new)
+          p.write_text(s)
           PY
 
       - name: Set up JDK 17
